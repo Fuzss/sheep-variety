@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import fuzs.sheepvariety.common.client.model.geom.ModModelLayers;
 import fuzs.sheepvariety.common.client.renderer.entity.state.SheepVariantRenderState;
 import fuzs.sheepvariety.common.world.entity.animal.sheep.SheepVariant;
-import net.minecraft.client.model.AdultAndBabyModelPair;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.animal.sheep.SheepFurModel;
 import net.minecraft.client.model.animal.sheep.SheepModel;
@@ -25,23 +24,20 @@ import java.util.Map;
  * @see net.minecraft.client.renderer.entity.layers.SheepWoolLayer
  */
 public class SheepVariantWoolLayer extends SheepWoolLayer {
-    private final Map<SheepVariant.ModelType, AdultAndBabyModelPair<SheepFurModel>> models;
+    private final Map<SheepVariant.ModelType, SheepFurModel> models;
 
     public SheepVariantWoolLayer(RenderLayerParent<SheepRenderState, SheepModel> renderer, EntityRendererProvider.Context context) {
         super(renderer, context.getModelSet());
         this.models = bakeModels(context);
     }
 
-    private static Map<SheepVariant.ModelType, AdultAndBabyModelPair<SheepFurModel>> bakeModels(EntityRendererProvider.Context context) {
+    private static Map<SheepVariant.ModelType, SheepFurModel> bakeModels(EntityRendererProvider.Context context) {
         return Maps.newEnumMap(Map.of(SheepVariant.ModelType.NORMAL,
-                new AdultAndBabyModelPair<>(new SheepFurModel(context.bakeLayer(ModelLayers.SHEEP_WOOL)),
-                        new SheepFurModel(context.bakeLayer(ModelLayers.SHEEP_BABY_WOOL))),
+                new SheepFurModel(context.bakeLayer(ModelLayers.SHEEP_WOOL)),
                 SheepVariant.ModelType.WARM,
-                new AdultAndBabyModelPair<>(new SheepFurModel(context.bakeLayer(ModModelLayers.WARM_SHEEP_WOOL)),
-                        new SheepFurModel(context.bakeLayer(ModModelLayers.WARM_SHEEP_BABY_WOOL))),
+                new SheepFurModel(context.bakeLayer(ModModelLayers.WARM_SHEEP_WOOL)),
                 SheepVariant.ModelType.COLD,
-                new AdultAndBabyModelPair<>(new SheepFurModel(context.bakeLayer(ModModelLayers.COLD_SHEEP_WOOL)),
-                        new SheepFurModel(context.bakeLayer(ModModelLayers.COLD_SHEEP_BABY_WOOL)))));
+                new SheepFurModel(context.bakeLayer(ModModelLayers.COLD_SHEEP_WOOL))));
     }
 
     @Override
@@ -51,7 +47,7 @@ public class SheepVariantWoolLayer extends SheepWoolLayer {
                 super.submit(poseStack, submitNodeCollector, lightCoords, state, yRot, xRot);
             } else if (!state.isSheared) {
                 EntityModel<SheepRenderState> model = this.models.get(((SheepVariantRenderState) state).variant.assetInfo()
-                        .model()).getModel(state.isBaby);
+                        .model());
                 if (state.isInvisible) {
                     if (state.appearsGlowing()) {
                         RenderType renderType = RenderTypes.outline(((SheepVariantRenderState) state).variant.assetInfo()

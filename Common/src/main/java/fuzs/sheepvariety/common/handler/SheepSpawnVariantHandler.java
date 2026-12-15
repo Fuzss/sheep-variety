@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.variant.SpawnContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -62,7 +63,7 @@ public class SheepSpawnVariantHandler {
             if (itemInHand.getItem() instanceof SpawnEggItem) {
                 Optional<Mob> optional = SpawnEggItem.spawnOffspringFromSpawnEgg(player,
                         sheep,
-                        (EntityType<? extends Mob>) SpawnEggItem.getType(itemInHand),
+                        (EntityType<? extends Mob>) TypedEntityData.getType(itemInHand),
                         serverLevel,
                         sheep.position(),
                         itemInHand);

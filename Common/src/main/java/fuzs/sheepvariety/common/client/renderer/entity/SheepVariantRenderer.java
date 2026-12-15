@@ -8,8 +8,6 @@ import fuzs.sheepvariety.common.client.renderer.entity.layers.SheepVariantWoolUn
 import fuzs.sheepvariety.common.client.renderer.entity.state.SheepVariantRenderState;
 import fuzs.sheepvariety.common.init.ModRegistry;
 import fuzs.sheepvariety.common.world.entity.animal.sheep.SheepVariant;
-import net.minecraft.client.model.AdultAndBabyModelPair;
-import net.minecraft.client.model.BabyModelTransform;
 import net.minecraft.client.model.animal.sheep.SheepFurModel;
 import net.minecraft.client.model.animal.sheep.SheepModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -28,21 +26,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 
 import java.util.Map;
-import java.util.Set;
 
 public class SheepVariantRenderer extends SheepRenderer {
-    /**
-     * Copied from {@code SheepModel#BABY_TRANSFORMER} from Minecraft 1.21.11.
-     */
-    public static final MeshTransformer BABY_TRANSFORMER = new BabyModelTransform(false,
-            8.0F,
-            4.0F,
-            2.0F,
-            2.0F,
-            24.0F,
-            Set.of("head"));
-
-    private final Map<SheepVariant.ModelType, AdultAndBabyModelPair<SheepModel>> models;
+    private final Map<SheepVariant.ModelType, SheepModel> models;
 
     public SheepVariantRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -54,16 +40,13 @@ public class SheepVariantRenderer extends SheepRenderer {
         this.addLayer(new SheepVariantWoolLayer(this, context));
     }
 
-    private static Map<SheepVariant.ModelType, AdultAndBabyModelPair<SheepModel>> bakeModels(EntityRendererProvider.Context context) {
+    private static Map<SheepVariant.ModelType, SheepModel> bakeModels(EntityRendererProvider.Context context) {
         return Maps.newEnumMap(Map.of(SheepVariant.ModelType.NORMAL,
-                new AdultAndBabyModelPair<>(new SheepModel(context.bakeLayer(ModelLayers.SHEEP)),
-                        new SheepModel(context.bakeLayer(ModelLayers.SHEEP_BABY))),
+                new SheepModel(context.bakeLayer(ModelLayers.SHEEP)),
                 SheepVariant.ModelType.WARM,
-                new AdultAndBabyModelPair<>(new SheepModel(context.bakeLayer(ModModelLayers.WARM_SHEEP)),
-                        new SheepModel(context.bakeLayer(ModModelLayers.WARM_SHEEP_BABY))),
+                new SheepModel(context.bakeLayer(ModModelLayers.WARM_SHEEP)),
                 SheepVariant.ModelType.COLD,
-                new AdultAndBabyModelPair<>(new SheepModel(context.bakeLayer(ModModelLayers.COLD_SHEEP)),
-                        new SheepModel(context.bakeLayer(ModModelLayers.COLD_SHEEP_BABY)))));
+                new SheepModel(context.bakeLayer(ModModelLayers.COLD_SHEEP))));
     }
 
     public static LayerDefinition createWarmBodyLayer() {
@@ -131,10 +114,7 @@ public class SheepVariantRenderer extends SheepRenderer {
     @Override
     public void submit(SheepRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
         if (((SheepVariantRenderState) state).variant != null) {
-            AdultAndBabyModelPair<SheepModel> adultAndBabyModelPair = this.models.get(((SheepVariantRenderState) state).variant.assetInfo()
-                    .model());
-            this.adultModel = adultAndBabyModelPair.getModel(false);
-//            this.babyModel = adultAndBabyModelPair.getModel(true);
+            this.adultModel = this.models.get(((SheepVariantRenderState) state).variant.assetInfo().model());
             super.submit(state, poseStack, submitNodeCollector, camera);
         }
     }
